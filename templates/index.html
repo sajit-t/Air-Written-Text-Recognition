@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Air Writing Recognition</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <div class="video-container">
+        <img id="webcam-feed" src="{{ url_for('video_feed', feed='webcam') }}" class="video-feed">
+        <img id="canvas-feed" src="{{ url_for('video_feed', feed='canvas') }}" class="video-feed">
+    </div>
+    <div class="buttons">
+        <button id="toggle-webcam">Toggle Webcam</button>
+        <button id="toggle-canvas">Toggle Canvas</button>
+        <button onclick="clearCanvas()">Clear Canvas</button>
+    </div>
+</div>
+
+<script>
+const webcamFeed = document.getElementById('webcam-feed');
+const canvasFeed = document.getElementById('canvas-feed');
+
+document.getElementById('toggle-webcam').addEventListener('click', () => {
+    webcamFeed.style.display = (webcamFeed.style.display === 'none') ? 'inline-block' : 'none';
+});
+
+document.getElementById('toggle-canvas').addEventListener('click', () => {
+    canvasFeed.style.display = (canvasFeed.style.display === 'none') ? 'inline-block' : 'none';
+});
+
+function clearCanvas() {
+    fetch('/clear_canvas'); // clears without popup
+}
+
+// Clear with "C" key
+document.addEventListener('keydown', function(event) {
+    if(event.key === 'c' || event.key === 'C') {
+        clearCanvas();
+    }
+});
+</script>
+</body>
+</html>
