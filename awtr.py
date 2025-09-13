@@ -2,46 +2,13 @@ from flask import Flask, render_template, Response
 import cv2
 import mediapipe as mp
 import numpy as np
-import threading
 
 app = Flask(__name__)
 
-# ===== Threaded video capture class =====
-class VideoCaptureAsync:
-    def __init__(self, src=0, width=640, height=480):
-        self.cap = self.get_working_camera(src)
-        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
-        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
-        self.ret, self.frame = self.cap.read()
-        self.lock = threading.Lock()
-        self.running = True
-        threading.Thread(target=self.update, daemon=True).start()
-
-    def get_working_camera(self, max_cameras=5):
-        for i in range(max_cameras):
-            cap = cv2.VideoCapture(i)
-            if cap.isOpened():
-                print(f"Using camera index {i}")
-                return cap
-            cap.release()
-        raise Exception("No working camera found")
-
-    def update(self):
-        while self.running:
-            ret, frame = self.cap.read()
-            with self.lock:
-                self.ret, self.frame = ret, frame
-
-    def read(self):
-        with self.lock:
-            return self.ret, self.frame.copy() if self.ret else None
-
-    def release(self):
-        self.running = False
-        self.cap.release()
-
-# ===== Initialize camera =====
-cap = VideoCaptureAsync()
+# ===== Camera setup =====
+cap = cv2.VideoCapture(0)  # working webcam index
+cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
 
 # ===== MediaPipe setup =====
 mpHands = mp.solutions.hands
@@ -110,10 +77,10 @@ def clear_canvas():
     prev_x, prev_y = None, None
     return "Canvas Cleared"
 
-# ===== Cleanup on exit =====
+# ===== Cleanup =====
 import atexit
 atexit.register(lambda: cap.release())
 
 # ===== Run Flask =====
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=False, use_reloader=False)
